@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LeafDoc — Scan Plant</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body class="app-page">
+
+  <!-- NAV -->
+  <div class="app-nav">
+    <div class="nav-logo">🌿 LeafDoc</div>
+    <div class="lang-toggle">
+      <span id="lang-label">EN</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="lang-switch" onchange="toggleLang()"/>
+        <span class="toggle-slider"></span>
+      </label>
+      <span>ಕನ್ನಡ</span>
+    </div>
+    <button class="nav-btn" onclick="window.location.href='index.html'">Logout</button>
+  </div>
+
+  <div class="app-container">
+
+    <!-- SCAN SECTION -->
+    <div class="scan-card">
+      <h2 id="scan-title">🔍 Scan Your Plant</h2>
+      <p id="scan-desc">Upload a clear photo of the affected plant leaf or stem for best results.</p>
+      <div class="upload-area" id="upload-area">
+        <input type="file" accept="image/*" id="plant-image" onchange="previewImage(event)"/>
+        <div class="upload-icon">📸</div>
+        <h3 id="upload-title">Click or Drag to Upload Plant Photo</h3>
+        <p id="upload-hint">Supports JPG, PNG — Max 10MB</p>
+        <img id="preview-img" src="" alt="Preview"/>
+      </div>
+      <button class="analyze-btn" id="analyze-btn" onclick="analyzePlant()">
+        🔬 Analyze Plant Disease
+      </button>
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading-spinner" id="loading">
+      <div class="spinner"></div>
+      <p id="loading-text">Analyzing your plant... Please wait</p>
+    </div>
+
+    <!-- RESULT SECTION -->
+    <div class="result-card" id="result-card">
+      <h3 id="result-title">🌿 Analysis Result</h3>
+      <div class="result-item">
+        <div class="result-label" id="label-disease">Disease Detected</div>
+        <div class="result-value" id="result-disease">—</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label" id="label-severity">Severity</div>
+        <div class="result-value"><span class="severity-badge" id="result-severity">—</span></div>
+      </div>
+      <div class="result-item">
+        <div class="result-label" id="label-cause">Cause</div>
+        <div class="result-value" id="result-cause">—</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label" id="label-cure">Cure & Treatment</div>
+        <div class="result-value" id="result-cure">—</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label" id="label-prevention">Prevention Tips</div>
+        <div class="result-value" id="result-prevention">—</div>
+      </div>
+      <div class="result-item">
+        <div class="result-label" id="label-fertilizer">Recommended Fertilizer</div>
+        <div class="result-value" id="result-fertilizer">—</div>
+      </div>
+    </div>
+
+    <!-- WEATHER SECTION -->
+    <div class="weather-card">
+      <h3 id="weather-title">🌦️ Weather Info</h3>
+      <div class="weather-grid" id="weather-grid">
+        <div class="weather-item">
+          <div class="w-icon">🌡️</div>
+          <div class="w-value" id="w-temp">--°C</div>
+          <div class="w-label" id="wl-temp">Temperature</div>
+        </div>
+        <div class="weather-item">
+          <div class="w-icon">💧</div>
+          <div class="w-value" id="w-humidity">--%</div>
+          <div class="w-label" id="wl-humidity">Humidity</div>
+        </div>
+        <div class="weather-item">
+          <div class="w-icon">🌬️</div>
+          <div class="w-value" id="w-wind">-- km/h</div>
+          <div class="w-label" id="wl-wind">Wind Speed</div>
+        </div>
+        <div class="weather-item">
+          <div class="w-icon">☁️</div>
+          <div class="w-value" id="w-condition">--</div>
+          <div class="w-label" id="wl-condition">Condition</div>
+        </div>
+      </div>
+      <button class="weather-btn" onclick="getWeather()" id="weather-btn">📍 Get My Weather</button>
+    </div>
+
+    <!-- CROP CALENDAR -->
+    <div class="calendar-card">
+      <h3 id="calendar-title">🗓️ Crop Calendar</h3>
+      <select class="crop-select" id="crop-select" onchange="updateCalendar()">
+        <option value="">-- Select a Crop --</option>
+        <option value="rice">Rice (ಭತ್ತ)</option>
+        <option value="wheat">Wheat (ಗೋಧಿ)</option>
+        <option value="maize">Maize (ಜೋಳ)</option>
+        <option value="tomato">Tomato (ಟೊಮೇಟೊ)</option>
+        <option value="cotton">Cotton (ಹತ್ತಿ)</option>
+        <option value="sugarcane">Sugarcane (ಕಬ್ಬು)</option>
+        <option value="ragi">Ragi (ರಾಗಿ)</option>
+        <option value="groundnut">Groundnut (ಶೇಂಗಾ)</option>
+      </select>
+      <div class="calendar-grid" id="calendar-grid"></div>
+      <div class="calendar-legend" id="calendar-legend" style="display:none;">
+        <div class="legend-item"><div class="legend-dot" style="background:#d4edda;"></div><span id="leg-sow">Sowing</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#fff3cd;"></div><span id="leg-grow">Growing</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f8d7da;"></div><span id="leg-harvest">Harvest</span></div>
+      </div>
+    </div>
+
+    <!-- SHOPS SECTION -->
+    <div class="shops-card">
+      <h3 id="shops-title">🏪 Nearest Fertilizer Shops</h3>
+      <p id="shops-desc">Allow location access to find fertilizer and pesticide shops near you.</p>
+      <button class="location-btn" onclick="findShops()" id="shops-btn">📍 Find Shops Near Me</button>
+      <div id="shops-list"></div>
+    </div>
+
+  </div>
+
+  <script src="js/lang.js"></script>
+  <script src="js/disease.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/shops.js"></script>
+
+</body>
+</html>
